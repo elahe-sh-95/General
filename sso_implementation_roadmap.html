@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise SSO Implementation Roadmap - ADDS Integration with Keycloak</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #ecf0f1;
+            --border-color: #bdc3c7;
+            --text-color: #333;
+            --code-bg: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #fff;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--light-bg);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+        }
+        
+        h3 {
+            color: var(--secondary-color);
+            margin: 25px 0 15px 0;
+            font-size: 1.3em;
+        }
+        
+        h4 {
+            color: var(--primary-color);
+            margin: 20px 0 10px 0;
+            font-size: 1.1em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .phase-card {
+            background: var(--light-bg);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .phase-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .phase-number {
+            background: var(--secondary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .phase-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .tech-spec {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        
+        .tech-spec code {
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: var(--light-bg);
+        }
+        
+        .risk-high {
+            background-color: #ffebee;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .risk-medium {
+            background-color: #fff3e0;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .risk-low {
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .diagram-placeholder {
+            background: var(--light-bg);
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .alert-warning {
+            background-color: #fff3e0;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+        
+        @media print {
+            body {
+                max-width: none;
+                padding: 0;
+            }
+            
+            section {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Enterprise Single Sign-On (SSO) Implementation Roadmap</h1>
+        <p class="subtitle">Centralized Identity Management with ADDS-Keycloak Federation for Multi-Application Environment</p>
+        <p class="subtitle"><strong>Document Version:</strong> 1.0 | <strong>Classification:</strong> Internal Technical Proposal | <strong>Date:</strong> 2026</p>
+    </header>
+
+    <section id="executive-summary">
+        <h2>1. Executive Summary</h2>
+        <p>This document presents a comprehensive implementation roadmap for deploying enterprise-grade Single Sign-On (SSO) infrastructure across a heterogeneous application environment. The solution leverages existing Active Directory Domain Services (ADDS) on Windows Server 2025 as the authoritative identity source, federated with Keycloak as the central authentication broker. All target applications (Jira, Confluence, GitLab, Redmine, Gitea, Grafana, Zabbix) hosted on Ubuntu infrastructure will be integrated using industry-standard protocols (SAML 2.0 and OpenID Connect).</p>
+        
+        <p>The primary objectives are to eliminate credential sprawl, enforce consistent security policies, enable seamless user experience through one-click application access via a centralized portal, and establish a foundation for future identity governance initiatives. This roadmap addresses technical specifications, security hardening, risk mitigation, operational procedures, and post-implementation enhancements aligned with 2024-2026 best practices.</p>
+        
+        <div class="alert alert-info">
+            <strong>Key Business Value:</strong> Reduction in password-related support tickets by 80%, elimination of local account management overhead, enhanced security posture through centralized audit logging and MFA readiness, and improved user productivity through streamlined access workflows.
+        </div>
+    </section>
+
+    <section id="architectural-overview">
+        <h2>2. Architectural Overview</h2>
+        <p>The proposed architecture implements a hub-and-spoke model with Keycloak serving as the identity hub. ADDS provides user authentication and group membership data via secure LDAPS. Keycloak translates this into protocol-specific tokens (SAML assertions or OIDC ID tokens) for downstream applications. A reverse proxy layer (Nginx) provides TLS termination, load balancing, and hosts the centralized portal dashboard.</p>
+        
+        <h3>High-Level Architecture Diagram</h3>
+        <div class="diagram-placeholder">
+┌─────────────────┐     LDAPS (636)     ┌─────────────────────────────┐
+│   ADDS Forest   │◄───────────────────►│        Keycloak Cluster     │
+│ Windows Server  │  User/Group Sync    │  (Ubuntu 24.04 LTS / Docker)│
+│    2025 Core    │  Password Validation│                             │
+└─────────────────┘                     └──────────────┬──────────────┘
+                                                       │
+                    ┌──────────────────────────────────┼──────────────────────────────────┐
+                    │                                  │                                  │
+              SAML 2.0                            OIDC/OAuth2                      Portal Dashboard
+                    │                                  │                                  │
+        ┌───────────┴───────────┐          ┌───────────┴───────────┐          ┌───────────┴───────────┐
+        │                       │          │                       │          │                       │
+   ┌────▼────┐           ┌─────▼────┐ ┌────▼────┐         ┌──────▼──────┐ ┌─────▼────┐      ┌───────▼───────┐
+   │  Jira   │           │Confluence│ │ GitLab  │         │    Gitea    │ │ Grafana  │      │   Nginx +     │
+   │ (SAML)  │           │ (SAML)   │ │ (OIDC)  │         │   (OIDC)    │ │ (OIDC)   │      │  Custom HTML  │
+   └─────────┘           └──────────┘ └─────────┘         └─────────────┘ └──────────┘      │    Dashboard  │
+                                                                                           └───────────────┘
+        ┌───────────────────────┐                     ┌───────────────────────┐
+        │       Redmine         │                     │        Zabbix         │
+        │       (OIDC)          │                     │       (SAML)          │
+        └───────────────────────┘                     └───────────────────────┘
+
+Legend:
+► Authentication Flow    ◄ User Provisioning/Sync    ── Network Boundary (TLS 1.3)
+        </div>
+        
+        <h3>Component Specifications</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Technology Stack</th>
+                    <th>Deployment Model</th>
+                    <th>Protocol Support</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Identity Source</strong></td>
+                    <td>Windows Server 2025 (Server Core)</td>
+                    <td>Physical/VM</td>
+                    <td>LDAP/LDAPS, Kerberos</td>
+                </tr>
+                <tr>
+                    <td><strong>Identity Broker</strong></td>
+                    <td>Keycloak 24+ (Quarkus Distribution)</td>
+                    <td>Docker Compose / Kubernetes</td>
+                    <td>SAML 2.0, OIDC, OAuth 2.0</td>
+                </tr>
+                <tr>
+                    <td><strong>Reverse Proxy</strong></td>
+                    <td>Nginx 1.25+</td>
+                    <td>Docker / Bare-metal</td>
+                    <td>TLS 1.3, HTTP/2, Load Balancing</td>
+                </tr>
+                <tr>
+                    <td><strong>Atlassian Suite</strong></td>
+                    <td>Jira Data Center, Confluence DC</td>
+                    <td>Bare-metal Ubuntu 24.04</td>
+                    <td>SAML 2.0 SP</td>
+                </tr>
+                <tr>
+                    <td><strong>DevOps Tools</strong></td>
+                    <td>GitLab CE/EE, Gitea, Redmine</td>
+                    <td>Docker / Bare-metal</td>
+                    <td>OIDC Relying Party</td>
+                </tr>
+                <tr>
+                    <td><strong>Monitoring</strong></td>
+                    <td>Grafana, Zabbix</td>
+                    <td>Docker / Bare-metal</td>
+                    <td>OIDC / SAML 2.0</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="implementation-roadmap">
+        <h2>3. Phase-by-Phase Implementation Roadmap</h2>
+        
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">1</div>
+                <div class="phase-name">Infrastructure Preparation & ADDS Hardening</div>
+            </div>
+            <p><strong>Duration:</strong> 3-5 business days | <strong>Owner:</strong> Infrastructure Team</p>
+            <ul>
+                <li>Verify ADDS forest functional level (Windows Server 2025)</li>
+                <li>Create dedicated service accounts for LDAPS integration</li>
+                <li>Configure LDAPS with valid certificates (internal CA or public PKI)</li>
+                <li>Establish network connectivity between Ubuntu hosts and ADDS (TCP 636)</li>
+                <li>Implement firewall rules and security groups</li>
+                <li>Document baseline configuration and create rollback snapshots</li>
+            </ul>
+            <div class="alert alert-warning">
+                <strong>Critical Dependency:</strong> LDAPS certificate must be trusted by all Ubuntu hosts. Import root CA certificates to /etc/ssl/certs/ on each Linux server.
+            </div>
+        </div>
+
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">2</div>
+                <div class="phase-name">Keycloak Deployment & LDAPS Federation</div>
+            </div>
+            <p><strong>Duration:</strong> 5-7 business days | <strong>Owner:</strong> IAM Engineering Team</p>
+            <ul>
+                <li>Deploy Keycloak cluster using Docker Compose or Kubernetes</li>
+                <li>Configure production-grade database backend (PostgreSQL 15+)</li>
+                <li>Set up LDAPS federation provider pointing to ADDS</li>
+                <li>Configure user synchronization strategies (import vs. read-only)</li>
+                <li>Map ADDS groups to Keycloak roles and claims</li>
+                <li>Enable audit logging and integrate with SIEM (optional)</li>
+                <li>Test authentication flows with pilot user group</li>
+            </ul>
+        </div>
+
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">3</div>
+                <div class="phase-name">Application SSO Integration (SAML/OIDC per System)</div>
+            </div>
+            <p><strong>Duration:</strong> 10-14 business days | <strong>Owner:</strong> Application Support Teams</p>
+            <ul>
+                <li><strong>SAML Applications (Jira, Confluence, Zabbix):</strong>
+                    <ul>
+                        <li>Configure Service Provider metadata in Keycloak</li>
+                        <li>Import Keycloak IDP metadata to each application</li>
+                        <li>Map SAML attributes (email, displayName, groups)</li>
+                        <li>Test SSO initiation from both SP and IdP</li>
+                    </ul>
+                </li>
+                <li><strong>OIDC Applications (GitLab, Gitea, Grafana, Redmine):</strong>
+                    <ul>
+                        <li>Create OIDC clients in Keycloak for each application</li>
+                        <li>Configure redirect URIs and scopes</li>
+                        <li>Set up client secrets or JWT authentication</li>
+                        <li>Implement role mapping via OIDC claims</li>
+                    </ul>
+                </li>
+                <li>Validate session management and token lifetimes</li>
+                <li>Document application-specific configuration parameters</li>
+            </ul>
+        </div>
+
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">4</div>
+                <div class="phase-name">Centralized SSO Portal Development & Reverse Proxy Configuration</div>
+            </div>
+            <p><strong>Duration:</strong> 5-7 business days | <strong>Owner:</strong> Web Development Team</p>
+            <ul>
+                <li>Design and develop responsive HTML5 dashboard with application tiles</li>
+                <li>Implement Keycloak Account Console integration for user profile management</li>
+                <li>Configure Nginx as reverse proxy with TLS 1.3 enforcement</li>
+                <li>Set up virtual hosts for each application with SSO headers</li>
+                <li>Implement rate limiting and DDoS protection at proxy layer</li>
+                <li>Add custom CSS branding aligned with corporate identity</li>
+                <li>Test cross-browser compatibility (Chrome, Edge, Firefox)</li>
+            </ul>
+            <div class="tech-spec">
+                <code>&lt;!-- Sample Portal Tile Structure --&gt;
+&lt;div class="app-tile" data-app="jira"&gt;
+  &lt;a href="https://portal.company.com/jira" target="_blank"&gt;
+    &lt;img src="/assets/jira-icon.svg" alt="Jira"&gt;
+    &lt;span&gt;Jira Service Management&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/div&gt;</code>
+            </div>
+        </div>
+
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">5</div>
+                <div class="phase-name">Security Hardening, Logging & Compliance Validation</div>
+            </div>
+            <p><strong>Duration:</strong> 3-5 business days | <strong>Owner:</strong> Security Operations Team</p>
+            <ul>
+                <li>Enforce TLS 1.3 across all endpoints (disable TLS 1.0/1.1/1.2)</li>
+                <li>Configure HTTP security headers (HSTS, CSP, X-Frame-Options)</li>
+                <li>Implement comprehensive audit logging in Keycloak</li>
+                <li>Set up log forwarding to SIEM platform (Splunk/ELK)</li>
+                <li>Conduct vulnerability scan and penetration testing</li>
+                <li>Validate compliance with internal security policies</li>
+                <li>Document security exceptions and compensating controls</li>
+            </ul>
+        </div>
+
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">6</div>
+                <div class="phase-name">User Acceptance Testing (UAT), Cutover & Rollback Planning</div>
+            </div>
+            <p><strong>Duration:</strong> 5-7 business days | <strong>Owner:</strong> Project Management Office</p>
+            <ul>
+                <li>Recruit UAT participants from each business unit</li>
+                <li>Execute test cases covering all authentication scenarios</li>
+                <li>Document defects and coordinate remediation</li>
+                <li>Develop detailed cutover runbook with timeline</li>
+                <li>Define rollback triggers and procedures</li>
+                <li>Conduct dress rehearsal in staging environment</li>
+                <li>Obtain formal sign-off from stakeholders</li>
+            </ul>
+        </div>
+
+        <div class="phase-card">
+            <div class="phase-title">
+                <div class="phase-number">7</div>
+                <div class="phase-name">Documentation, Training & Operational Handover</div>
+            </div>
+            <p><strong>Duration:</strong> 3-5 business days | <strong>Owner:</strong> Knowledge Management Team</p>
+            <ul>
+                <li>Create administrator guides for Keycloak and application SSO</li>
+                <li>Develop end-user quick reference materials</li>
+                <li>Conduct training sessions for helpdesk staff</li>
+                <li>Establish monitoring dashboards and alerting thresholds</li>
+                <li>Define escalation paths and support procedures</li>
+                <li>Archive project artifacts and lessons learned</li>
+                <li>Transition to BAU (Business As Usual) operations team</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="technical-specifications">
+        <h2>4. Detailed Technical Specifications per Phase</h2>
+        
+        <h3>Phase 1: ADDS Configuration</h3>
+        <div class="tech-spec">
+            <code># Create dedicated service account in ADDS PowerShell
+New-ADUser -Name "svc-keycloak-ldap" -SamAccountName "svc-keycloak-ldap" `
+  -Path "OU=ServiceAccounts,DC=company,DC=com" `
+  -AccountPassword (ConvertTo-SecureString "ComplexP@ssw0rd!" -AsPlainText -Force) `
+  -Enabled $true -PasswordNeverExpires $true
+
+# Grant read-only permissions to user/group objects
+dsacls "DC=company,DC=com" /G "COMPANY\svc-keycloak-ldap:RP;user;computer;group"
+
+# Enable LDAPS (requires certificate installation)
+# Import certificate to Local Machine \ Personal store
+# Restart Netlogon service
+Restart-Service Netlogon</code>
+        </div>
+
+        <h3>Phase 2: Keycloak LDAPS Federation</h3>
+        <div class="tech-spec">
+            <code># docker-compose.yml excerpt for Keycloak
+version: '3.8'
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    command: start-optimized
+    environment:
+      - KC_HOSTNAME=keycloak.company.com
+      - KC_HTTP_ENABLED=false
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://postgres-db:5432/keycloak
+      - KC_DB_USERNAME=keycloak
+      - KC_DB_PASSWORD=${DB_PASSWORD}
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=${ADMIN_PASSWORD}
+    volumes:
+      - ./certs:/opt/keycloak/certs:ro
+    ports:
+      - "8443:8443"
+    depends_on:
+      - postgres-db
+
+# Keycloak Admin CLI: Create LDAP Federation Provider
+kcadm.sh create components \
+  -r company-realm \
+  -s name="ADDS-LDAPS" \
+  -s providerId="ldap" \
+  -s providerType="org.keycloak.storage.UserStorageProvider" \
+  -s 'config."connectionUrl"=["ldaps://ad.company.com:636"]' \
+  -s 'config."bindDn"=["CN=svc-keycloak-ldap,OU=ServiceAccounts,DC=company,DC=com"]' \
+  -s 'config."bindCredential"=["ComplexP@ssw0rd!"]' \
+  -s 'config."usersDn"=["DC=company,DC=com"]' \
+  -s 'config."usernameLDAPAttribute"=["sAMAccountName"]' \
+  -s 'config."uuidLDAPAttribute"=["objectGUID"]' \
+  -s 'config."userObjectClasses"=["person"]' \
+  -s 'config."authenticationType"=["simple"]' \
+  -s 'config."trustEmail"=["true"]' \
+  -s 'config."useTruststoreSpi"=["always"]'</code>
+        </div>
+
+        <h3>Phase 3: Application Integration Examples</h3>
+        <h4>GitLab OIDC Configuration</h4>
+        <div class="tech-spec">
+            <code># GitLab omnibus.rb configuration
+gitlab_rails['omniauth_providers'] = [
+  {
+    'name' => 'openid_connect',
+    'label' => 'Company SSO',
+    'icon' => 'fas fa-sign-in-alt',
+    'args' => {
+      'name' => 'openid_connect',
+      'scope' => ['openid','profile','email'],
+      'response_type' => 'code',
+      'issuer' => 'https://keycloak.company.com/realms/company-realm',
+      'discovery' => true,
+      'client_auth_method' => 'query',
+      'uid_field' => 'email',
+      'send_scope_to_token_endpoint' => false,
+      'pkce' => true,
+      'client_options' => {
+        'identifier' => 'gitlab-oidc-client',
+        'secret' => 'CLIENT_SECRET_FROM_KEYCLOAK',
+        'redirect_uri' => 'https://gitlab.company.com/users/auth/openid_connect/callback'
+      }
+    }
+  }
+]</code>
+        </div>
+
+        <h4>Jira SAML Configuration</h4>
+        <div class="tech-spec">
+            <code># Jira Application Links - SAML SSO Plugin Configuration
+Identity Provider Metadata URL: https://keycloak.company.com/realms/company-realm/protocol/saml/descriptor
+Service Provider Entity ID: https://jira.company.com/saml
+Assertion Consumer Service URL: https://jira.company.com/plugins/servlet/saml/sso
+
+Attribute Mapping:
+  email → http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress
+  displayName → http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name
+  groups → http://schemas.microsoft.com/ws/2008/06/identity/claims/groups</code>
+        </div>
+
+        <h3>Phase 4: Nginx Reverse Proxy Configuration</h3>
+        <div class="tech-spec">
+            <code># /etc/nginx/nginx.conf excerpt
+http {
+    ssl_protocols TLSv1.3;
+    ssl_prefer_server_ciphers on;
+    ssl_ciphers 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256';
+    
+    server {
+        listen 443 ssl http2;
+        server_name portal.company.com;
+        
+        ssl_certificate /etc/ssl/certs/portal.crt;
+        ssl_certificate_key /etc/ssl/private/portal.key;
+        
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        
+        location / {
+            root /var/www/portal;
+            index index.html;
+            try_files $uri $uri/ /index.html;
+        }
+        
+        location /jira {
+            proxy_pass https://jira-backend:8080;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        
+        # Repeat for other applications...
+    }
+}</code>
+        </div>
+
+        <h3>Validation Steps per Phase</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Validation Method</th>
+                    <th>Success Criteria</th>
+                    <th>Rollback Procedure</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Phase 1</td>
+                    <td>ldapsearch from Ubuntu host</td>
+                    <td>Successful bind and user query return</td>
+                    <td>Revert firewall rules, disable LDAPS port</td>
+                </tr>
+                <tr>
+                    <td>Phase 2</td>
+                    <td>Keycloak Admin Console login test</td>
+                    <td>ADDS user can authenticate via Keycloak</td>
+                    <td>Disable LDAP provider, revert to local DB</td>
+                </tr>
+                <tr>
+                    <td>Phase 3</td>
+                    <td>End-to-end SSO flow per application</td>
+                    <td>Seamless redirect, authentication, and session creation</td>
+                    <td>Disable SSO plugin, revert to local auth</td>
+                </tr>
+                <tr>
+                    <td>Phase 4</td>
+                    <td>Portal accessibility and tile functionality</td>
+                    <td>All tiles load correct URLs with SSO context</td>
+                    <td>Revert Nginx config, restore previous version</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="risk-assessment">
+        <h2>5. Risk Assessment & Mitigation Matrix</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Risk ID</th>
+                    <th>Description</th>
+                    <th>Likelihood</th>
+                    <th>Impact</th>
+                    <th>Mitigation Strategy</th>
+                    <th>Contingency Plan</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="risk-high">
+                    <td>RISK-001</td>
+                    <td>LDAPS certificate expiration causes authentication outage</td>
+                    <td>Medium</td>
+                    <td>Critical</td>
+                    <td>Implement certificate monitoring with 30-day alerts; automate renewal via ACME</td>
+                    <td>Manual certificate replacement procedure documented; emergency rollback to local auth</td>
+                </tr>
+                <tr class="risk-high">
+                    <td>RISK-002</td>
+                    <td>Keycloak cluster failure affects all applications</td>
+                    <td>Low</td>
+                    <td>Critical</td>
+                    <td>Deploy minimum 3-node cluster with database replication; implement health checks</td>
+                    <td>Fallback to application-local authentication (pre-configured); DR site activation</td>
+                </tr>
+                <tr class="risk-medium">
+                    <td>RISK-003</td>
+                    <td>ADDS schema changes break user synchronization</td>
+                    <td>Low</td>
+                    <td>High</td>
+                    <td>Document dependency on specific attributes; change management process for AD schema</td>
+                    <td>Adjust LDAP mapper configuration in Keycloak; temporary manual user provisioning</td>
+                </tr>
+                <tr class="risk-medium">
+                    <td>RISK-004</td>
+                    <td>Application incompatibility with SAML/OIDC standards</td>
+                    <td>Medium</td>
+                    <td>Medium</td>
+                    <td>Pre-validation in lab environment; vendor engagement for supported configurations</td>
+                    <td>Maintain hybrid auth (SSO + local) during transition period</td>
+                </tr>
+                <tr class="risk-low">
+                    <td>RISK-005</td>
+                    <td>User resistance to new login workflow</td>
+                    <td>High</td>
+                    <td>Low</td>
+                    <td>Comprehensive communication campaign; user training sessions; intuitive portal design</td>
+                    <td>Extended parallel run period; dedicated support channel for transition</td>
+                </tr>
+                <tr class="risk-medium">
+                    <td>RISK-006</td>
+                    <td>Network latency between Ubuntu hosts and ADDS</td>
+                    <td>Medium</td>
+                    <td>Medium</td>
+                    <td>Deploy ADDS read-only domain controllers (RODC) in proximity to Ubuntu infrastructure</td>
+                    <td>Implement caching layer in Keycloak; adjust timeout thresholds</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="resource-allocation">
+        <h2>6. Resource Allocation & Timeline Estimation</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Primary Role</th>
+                    <th>Supporting Roles</th>
+                    <th>Effort (Person-Days)</th>
+                    <th>Dependencies</th>
+                    <th>Estimated Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Phase 1</td>
+                    <td>Infrastructure Engineer</td>
+                    <td>Security Analyst, Network Engineer</td>
+                    <td>8</td>
+                    <td>None</td>
+                    <td>Week 1-2</td>
+                </tr>
+                <tr>
+                    <td>Phase 2</td>
+                    <td>IAM Engineer</td>
+                    <td>Database Administrator, DevOps Engineer</td>
+                    <td>15</td>
+                    <td>Phase 1 completion</td>
+                    <td>Week 2-4</td>
+                </tr>
+                <tr>
+                    <td>Phase 3</td>
+                    <td>Application Support Engineers (per app)</td>
+                    <td>IAM Engineer, Vendor Support</td>
+                    <td>25</td>
+                    <td>Phase 2 completion</td>
+                    <td>Week 4-7</td>
+                </tr>
+                <tr>
+                    <td>Phase 4</td>
+                    <td>Web Developer</td>
+                    <td>UX Designer, DevOps Engineer</td>
+                    <td>10</td>
+                    <td>Phase 3 partial completion</td>
+                    <td>Week 6-8</td>
+                </tr>
+                <tr>
+                    <td>Phase 5</td>
+                    <td>Security Operations Engineer</td>
+                    <td>Compliance Officer, IAM Engineer</td>
+                    <td>8</td>
+                    <td>Phase 4 completion</td>
+                    <td>Week 8-9</td>
+                </tr>
+                <tr>
+                    <td>Phase 6</td>
+                    <td>Project Manager</td>
+                    <td>QA Engineers, Business Stakeholders</td>
+                    <td>12</td>
+                    <td>Phase 5 completion</td>
+                    <td>Week 9-11</td>
+                </tr>
+                <tr>
+                    <td>Phase 7</td>
+                    <td>Technical Writer</td>
+                    <td>Training Specialist, Support Lead</td>
+                    <td>6</td>
+                    <td>Phase 6 sign-off</td>
+                    <td>Week 11-12</td>
+                </tr>
+                <tr>
+                    <td><strong>Total</strong></td>
+                    <td colspan="3"><strong>84 Person-Days</strong></td>
+                    <td colspan="2"><strong>12 Weeks (3 Months)</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3>Critical Path Analysis</h3>
+        <p>The critical path follows: Phase 1 → Phase 2 → Phase 3 → Phase 6 → Production Cutover. Phases 4 and 5 can proceed in parallel with late stages of Phase 3. Phase 7 commences after UAT sign-off. Buffer time of 10% is recommended for unforeseen technical challenges.</p>
+    </section>
+
+    <section id="post-implementation">
+        <h2>7. Post-Implementation Enhancement Recommendations</h2>
+        
+        <h3>Short-Term Enhancements (Months 1-3)</h3>
+        <ul>
+            <li><strong>SCIM 2.0 Provisioning:</strong> Implement automated user provisioning/deprovisioning from ADDS to applications via SCIM protocol, reducing manual account management overhead.</li>
+            <li><strong>Adaptive MFA Rollout:</strong> Deploy multi-factor authentication with risk-based policies (e.g., require MFA only for external access or privileged operations).</li>
+            <li><strong>Portal UX Improvements:</strong> Add search functionality, favorites/bookmarks, usage analytics, and mobile-responsive design enhancements to the dashboard.</li>
+            <li><strong>Self-Service Password Reset:</strong> Integrate SSPR workflow allowing users to reset ADDS passwords via Keycloak without helpdesk intervention.</li>
+        </ul>
+
+        <h3>Medium-Term Enhancements (Months 4-6)</h3>
+        <ul>
+            <li><strong>High Availability Clustering:</strong> Expand Keycloak to active-active cluster across multiple availability zones with database replication and load balancing.</li>
+            <li><strong>SIEM Integration:</strong> Forward all authentication events to centralized SIEM platform for correlation, anomaly detection, and compliance reporting.</li>
+            <li><strong>API Gateway Integration:</strong> Extend SSO to protect internal APIs using OAuth 2.0 token introspection and JWT validation.</li>
+            <li><strong>Progressive Web App (PWA):</strong> Convert portal dashboard to PWA with offline capabilities, push notifications, and app-like experience.</li>
+        </ul>
+
+        <h3>Long-Term Strategic Initiatives (Months 7-12)</h3>
+        <ul>
+            <li><strong>Identity Governance:</strong> Implement access certification campaigns, role mining, and entitlement management using tools like SailPoint or Saviynt.</li>
+            <li><strong>Zero Trust Architecture:</strong> Integrate with device trust solutions, implement continuous authentication, and adopt step-up authentication based on contextual risk signals.</li>
+            <li><strong>Cloud Federation:</strong> Extend identity federation to cloud platforms (Azure AD, AWS IAM Identity Center, GCP Cloud Identity) for hybrid cloud scenarios.</li>
+            <li><strong>Behavioral Analytics:</strong> Deploy UEBA (User and Entity Behavior Analytics) to detect compromised accounts and insider threats through machine learning.</li>
+        </ul>
+
+        <div class="alert alert-success">
+            <strong>Recommended Next Step:</strong> Initiate SCIM provisioning pilot with GitLab and Gitea within 30 days of go-live to demonstrate quick wins and build momentum for broader automation initiatives.
+        </div>
+    </section>
+
+    <section id="references">
+        <h2>8. References & Industry Best Practices</h2>
+        <ul>
+            <li><strong>NIST Special Publication 800-63B:</strong> Digital Identity Guidelines – Authentication and Lifecycle Management (2023 Revision)</li>
+            <li><strong>ISO/IEC 29115:</strong> Information technology – Security techniques – Entity authentication assurance framework</li>
+            <li><strong>Keycloak Documentation:</strong> Official Red Hat Keycloak 24 Administration Guide (2024)</li>
+            <li><strong>OASIS Standards:</strong> SAML V2.0 Technical Overview and OIDC Core Specification 1.0</li>
+            <li><strong>Microsoft Learn:</strong> Secure LDAP (LDAPS) Certificate Requirements for Active Directory (Windows Server 2025)</li>
+            <li><strong>OWASP Foundation:</strong> Authentication Cheat Sheet and Session Management Best Practices (2024 Edition)</li>
+            <li><strong>CIS Benchmarks:</strong> Center for Internet Security Benchmarks for Windows Server 2025 and Ubuntu 24.04 LTS</li>
+            <li><strong>Atlassian Documentation:</strong> Configuring SAML SSO for Jira Data Center and Confluence Data Center</li>
+            <li><strong>GitLab Handbook:</strong> Omnibus GitLab OIDC Authentication Configuration</li>
+            <li><strong>Grafana Labs:</strong> Authenticate users using OpenID Connect and OAuth providers</li>
+        </ul>
+        
+        <h3>Compliance Alignment</h3>
+        <p>This implementation roadmap aligns with the following regulatory and industry frameworks:</p>
+        <ul>
+            <li><strong>SOC 2 Type II:</strong> Access control, authentication, and audit logging requirements</li>
+            <li><strong>GDPR Article 32:</strong> Security of processing through encryption and access management</li>
+            <li><strong>PCI DSS v4.0:</strong> Requirement 8 (Identify users and authenticate access)</li>
+            <li><strong>HIPAA Security Rule:</strong> Technical safeguards for access control and audit controls</li>
+        </ul>
+    </section>
+
+    <footer>
+        <p><strong>Document Control:</strong> This document is classified as INTERNAL USE ONLY. Distribution outside the organization requires explicit authorization from the Chief Information Security Officer (CISO).</p>
+        <p><strong>Review Cycle:</strong> Annual review mandated. Next scheduled review: Q1 2027.</p>
+        <p><strong>Contact:</strong> IAM Architecture Team | iam-architecture@company.com | Extension: 5500</p>
+        <p>&copy; 2026 Enterprise Identity & Access Management Division. All rights reserved.</p>
+    </footer>
+</body>
+</html>
